@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at top, #29355c, #101426 70%);
+      color: #f4f5ff;
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 420px);
+      padding: clamp(20px, 5vw, 32px);
+      border: 1px solid #394568;
+      border-radius: 24px;
+      background: #19213a;
+      box-shadow: 0 18px 55px #0005;
+      text-align: center;
+    }
+    .tag { color: #a6a5ff; font-size: .75rem; font-weight: 800; letter-spacing: .18em; }
+    h1 { margin: 8px 0 4px; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -.05em; }
+    .hint { margin: 0 0 20px; color: #b8c1dd; }
+    #status { padding: 12px; margin-bottom: 16px; border-radius: 12px; background: #242e4d; font-weight: 700; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    button { font: inherit; cursor: pointer; }
+    .square {
+      aspect-ratio: 1;
+      border: 1px solid #465477;
+      border-radius: 14px;
+      background: #222d49;
+      font-size: clamp(2rem, 12vw, 4rem);
+      font-weight: 800;
+      line-height: 1;
+      transition: background .15s;
+    }
+    .square:hover:not(:disabled) { background: #303e60; }
+    .square:disabled { cursor: default; }
+    .square.x { color: #ac9bff; }
+    .square.o { color: #65dfd0; }
+    .square.win { background: #384365; border-color: currentColor; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #restart {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: #ac9bff;
+      color: #191332;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="tag">ARCADE</div>
+    <h1>Tic-Tac-Toe</h1>
+    <p class="hint">Two players take turns. Get three in a row!</p>
+    <div id="status" role="status" aria-live="polite">Player X’s turn</div>
+    <div class="board" aria-label="Tic-Tac-Toe board">
+      <button class="square" aria-label="Row 1, column 1"></button>
+      <button class="square" aria-label="Row 1, column 2"></button>
+      <button class="square" aria-label="Row 1, column 3"></button>
+      <button class="square" aria-label="Row 2, column 1"></button>
+      <button class="square" aria-label="Row 2, column 2"></button>
+      <button class="square" aria-label="Row 2, column 3"></button>
+      <button class="square" aria-label="Row 3, column 1"></button>
+      <button class="square" aria-label="Row 3, column 2"></button>
+      <button class="square" aria-label="Row 3, column 3"></button>
+    </div>
+    <button id="restart">Restart game</button>
+  </main>
+  <script>
+    const squares = Array.from(document.querySelectorAll('.square'));
+    const status = document.getElementById('status');
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let board = Array(9).fill('');
+    let player = 'X';
+    let finished = false;
+
+    squares.forEach((square, index) => {
+      square.addEventListener('click', () => {
+        if (finished || board[index]) return;
+        board[index] = player;
+        square.textContent = player;
+        square.classList.add(player.toLowerCase());
+        square.setAttribute('aria-label', 'Row ' + (Math.floor(index / 3) + 1) + ', column ' + (index % 3 + 1) + ': ' + player);
+        square.disabled = true;
+        const winningLine = lines.find(line => line.every(i => board[i] === player));
+        if (winningLine) {
+          finished = true;
+          status.textContent = 'Player ' + player + ' wins!';
+          winningLine.forEach(i => squares[i].classList.add('win'));
+        } else if (board.every(Boolean)) {
+          finished = true;
+          status.textContent = 'It’s a draw!';
+        } else {
+          player = player === 'X' ? 'O' : 'X';
+          status.textContent = 'Player ' + player + '’s turn';
+        }
+        if (finished) squares.forEach(s => { s.disabled = true; });
+      });
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      board = Array(9).fill('');
+      player = 'X';
+      finished = false;
+      squares.forEach((square, index) => {
+        square.textContent = '';
+        square.className = 'square';
+        square.disabled = false;
+        square.setAttribute('aria-label', 'Row ' + (Math.floor(index / 3) + 1) + ', column ' + (index % 3 + 1));
+      });
+      status.textContent = 'Player X’s turn';
+    });
+  </script>
+</body>
+</html>
